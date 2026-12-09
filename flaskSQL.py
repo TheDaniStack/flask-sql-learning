@@ -407,10 +407,50 @@ def student_payments():
         student_payments=student_payments
     )
 
+@app.route("/setup-profiles")
+def setup_profiles():
+    db = get_db()
+    cursor = db.cursor()
 
-if __name__ == "__main__":
-    app.run(debug=True)
+    cursor.execute("""
+        CREATE TABLE IF NOT EXISTS student_profiles (
+            student_id INTEGER PRIMARY KEY,
+            address TEXT,
+            FOREIGN KEY (student_id) REFERENCES students(id)
+        )
+    """)
+
+    db.commit()
+
+    return "Student profiles table created successfully"
+
+@app.route("/add-profile")
+def add_profile():
+    db = get_db()
+    cursor = db.cursor()
+    student_id = 1
+    address = "Asaba"
+    cursor.execute(
+        "INSERT INTO student_profiles (student_id, address) VALUES (?, ?)",
+        (student_id, address)
+    )
+    db.commit()
+    return "Added successful!"
 
 
+@app.route("/profiles")
+def profiles():
+    db = get_db()
+    cursor = db.cursor()
+
+    cursor.execute("SELECT * FROM student_profiles")
+
+    results = cursor.fetchall()
+
+    return render_template(
+        "profiles.html",
+        results=results
+    )
+    
 if __name__ == "__main__":
     app.run(debug=True)

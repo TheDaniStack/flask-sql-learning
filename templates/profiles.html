@@ -1,0 +1,20 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Profiles</title>
+</head>
+<body>
+
+    <h1>Students Result</h1>
+
+    {% for result in results %}
+
+        <p> Students ID: {{ result["student_id"] }}</p>
+        <p> Students Address: {{ result["address"] }}</p>
+    
+    {% endfor %}
+  
+</body>
+</html>
