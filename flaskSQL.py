@@ -451,6 +451,112 @@ def profiles():
         "profiles.html",
         results=results
     )
+
+
+@app.route("/setup-courses")
+def setup_courses():
+    db = get_db()
+    cursor = db.cursor()
+
+    cursor.execute("""
+        CREATE TABLE IF NOT EXISTS courses (
+            id INTEGER PRIMARY KEY,
+            course_name TEXT
+        )
+    """)
+    db.commit()
+
+    return "Course Table Created Successful!"
+
+@app.route("/setup-enrollments")
+def setup_enrollments():
+    db = get_db()
+    cursor = db.cursor()
+
+    cursor.execute("""
+        CREATE TABLE IF NOT EXISTS enrollments (
+            student_id INTEGER,
+            course_id INTEGER,
+            PRIMARY KEY(student_id, course_id),
+            FOREIGN KEY (student_id) REFERENCES students(id),
+            FOREIGN KEY (course_id) REFERENCES courses(id)
+        )
+    """)
+    db.commit()
+    return "Enrollments table created successful"
+
+@app.route("/enroll-student")
+def enroll_student():
+    db = get_db()
+    cursor = db.cursor()
+
+    student_id = 1
+    course_id = 1
+
+    cursor.execute(
+        "INSERT INTO enrollments (student_id, course_id) VALUES (?, ?)",
+        (student_id, course_id)
+    )
+    db.commit()
+    return "Student enrolled successful"
+
+@app.route("/check-courses")
+def check_courses():
+    db = get_db()
+    cursor = db.cursor()
+
+    cursor.execute("SELECT * FROM courses")
+    results = cursor.fetchall()
+
+    return str([dict(row) for row in results])
+
+@app.route("/add-course")
+def add_course():
+    db = get_db()
+    cursor = db.cursor()
+
+    cursor.execute(
+        "INSERT INTO courses (course_name) VALUES (?)",
+        ("Python",)
+    )
+    db.commit()
+    return "Added successful!"
+
+@app.route("/enrollments")
+def enrollments():
+    db = get_db()
+    cursor = db.cursor()
+
+    cursor.execute("""
+        SELECT students.name, courses.course_name
+        FROM enrollments
+        JOIN students
+        ON enrollments.student_id = students.id
+        JOIN courses
+        ON enrollments.course_id = courses.id
+    """)
+    
+    results = cursor.fetchall()
+    
+    return render_template(
+        "enrollments.html",
+        results=results
+    )
+
+
+@app.route("/delete-enrollment", methods=["POST"])
+def delete_enrollment():
+    db = get_db()
+    cursor = db.cursor()
+
+    cursor.execute("""
+        DELETE FROM enrollments WHERE student_id = 1 AND course_id = 1
+    """)
+
+    db.commit()
+    return "Deleted Successful!"
+
+
     
 if __name__ == "__main__":
     app.run(debug=True)

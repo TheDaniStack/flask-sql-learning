@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Enrollments</title>
+</head>
+<body>
+
+    <h1>Student Enrollments</h1>
+
+    {% for result in results %}
+    
+        <p>Student: {{ result["name"] }}</p>
+    
+        <p>Course: {{ result["course_name"] }}</p>
+    
+    {% endfor %}
+
+    <form action="/delete-enrollment" method="POST">
+    <button type="submit">Delete Enrollment</button>
+    </form>
+      
+</body>
+</html>
