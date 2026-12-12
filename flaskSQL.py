@@ -2,11 +2,12 @@ import sqlite3
 from flask import Flask, render_template, g, request, redirect, url_for
 
 app = Flask(__name__)
+app.config["DATABASE"] = "school.db"
 
 
 def get_db():
     if "db" not in g:
-        g.db = sqlite3.connect("school.db")
+        g.db = sqlite3.connect(app.config["DATABASE"])
         g.db.row_factory = sqlite3.Row
         g.db.execute("PRAGMA foreign_keys = ON")
 
@@ -557,6 +558,100 @@ def delete_enrollment():
     return "Deleted Successful!"
 
 
+@app.route("/unsafe-search")
+def unsafe_search():
+    student_name = request.args.get("name", "")
+
+    db = get_db()
+    cursor = db.cursor()
+
+    # INTENTIONALLY VULNERABLE: LAB ONLY
+    query = "SELECT * FROM students WHERE name = '" + student_name + "'"
+
+    cursor.execute(query)
+    results = cursor.fetchall()
+
+    return render_template(
+        "unsafe_search.html",
+        results=results
+    )
+
+@app.route("/create-test-student")
+def create_test_student():
+    db = get_db()
+    cursor = db.cursor()
+
+    cursor.execute(
+        "INSERT INTO students (name, age) VALUES (?, ?)",
+        ("Test Student", 18)
+    )
+
+    db.commit()
+    return "Test student created successfully!"
+
+
+@app.route("/unsafe-update")
+def unsafe_update():
+    student_id = request.args.get("id", "")
+    new_age = request.args.get("age", "")
+
+    db = get_db()
+    cursor = db.cursor()
+
+    # INTENTIONALLY VULNERABLE: LOCAL LAB ONLY
+    query = (
+        "UPDATE students SET age = " + new_age +
+        " WHERE id = " + student_id
+    )
     
+    print("Student ID:", student_id)
+    print("New age:", new_age)
+    print("Generated SQL:", query)
+    
+    cursor.execute(query)
+    db.commit()
+
+    return "Student record updated!"
+
+@app.route("/test-db-error")
+def test_db_error():
+    db = get_db()
+    cursor = db.cursor()
+
+    try:
+        cursor.execute("SELECT * FROM unknown_table")
+        results = cursor.fetchall()
+
+    except sqlite3.Error as e:
+        return f"Database error: {e}"
+
+    finally:
+        print("Database operation finished.")
+
+    return "Query successful!"
+
+
+@app.route("/test-rollback")
+def test_rollback():
+    db = get_db()
+    cursor = db.cursor()
+
+    try:
+        cursor.execute(
+            "UPDATE students SET age = ? WHERE id = ?",
+            (99, 4)
+        )
+
+        # Deliberately cause an error
+        cursor.execute("SELECT * FROM unknown_table")
+
+        db.commit()
+
+    except sqlite3.Error as e:
+        db.rollback()
+        return f"Transaction failed: {e}"
+
+    return "Transaction completed!"
+
 if __name__ == "__main__":
     app.run(debug=True)

@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Unsafe Student Search</title>
+</head>
+<body>
+
+    <h1>Student Search - Security Lab</h1>
+
+    <form action="/unsafe-search" method="GET">
+        <input
+            type="text"
+            name="name"
+            placeholder="Enter student name"
+        >
+
+        <button type="submit">Search</button>
+    </form>
+
+    <h2>Search Results</h2>
+
+    {% for student in results %}
+        <p>ID: {{ student["id"] }}</p>
+        <p>Name: {{ student["name"] }}</p>
+        <p>Age: {{ student["age"] }}</p>
+        <hr>
+    {% else %}
+        <p>No students found.</p>
+    {% endfor %}
+
+</body>
+</html>
